@@ -1,4 +1,4 @@
-package example.com.springbatchproject;
+package example.com.springbatchproject.processor;
 
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.stereotype.Component;

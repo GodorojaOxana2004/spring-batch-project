@@ -13,7 +13,7 @@
 
     <!-- Beans -->
     <!-- Для сущности Report не нужен prototype bean, JAXB создаст сам -->
-    <bean id="itemProcessor" class="example.com.springbatchproject.CustomItemProcessor" />
+    <bean id="itemProcessor" class="example.com.springbatchproject.processor.CustomItemProcessor" />
 
     <!-- Job -->
     <batch:job id="DemoJobXMLWriter">
