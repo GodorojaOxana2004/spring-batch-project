@@ -25,7 +25,31 @@
 
     <bean id="jdbcItemWriter" class="org.springframework.batch.item.database.JdbcBatchItemWriter">
         <property name="dataSource" ref="dataSource"/>
-        <property name="sql" value="INSERT INTO report_table (firstname, lastname) VALUES (:firstName, :lastName)"/>
+        <property name="sql" value="
+    INSERT INTO report_table (
+        year,
+        industry_aggregation_nzsio,
+        industry_code_nzsio,
+        industry_name_nzsio,
+        units,
+        variable_code,
+        variable_name,
+        variable_category,
+        value,
+        industry_code_anzsic06
+    ) VALUES (
+        :year,
+        :industryAggregation,
+        :industryCodeNzsio,
+        :industryNameNzsio,
+        :units,
+        :variableCode,
+        :variableName,
+        :variableCategory,
+        :value,
+        :industryCodeAnzsic06
+    )
+"/>
         <property name="itemSqlParameterSourceProvider">
             <bean class="org.springframework.batch.item.database.BeanPropertyItemSqlParameterSourceProvider"/>
         </property>
