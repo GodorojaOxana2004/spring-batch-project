@@ -20,8 +20,8 @@
     <bean id="reportValidator" class="example.com.springbatchproject.validator.ReportValidator"/>
 
     <bean id="moveCsvTasklet" class="example.com.springbatchproject.tasklet.MoveCsvTasklet">
-        <property name="sourceFile" value="csv/input/report.csv"/>
-        <property name="targetDirectory" value="csv/processed/"/>
+        <property name="sourceFile" value="C:\Users\crme288\IdeaProjects\springBatchProject\src\main\resources\csv\input\report.csv"/>
+        <property name="targetDirectory" value="C:\Users\crme288\IdeaProjects\springBatchProject\src\main\resources\csv\processed"/>
     </bean>
 
     <!-- CSV Reader -->

@@ -10,7 +10,6 @@ public class ReportValidator {
         if (report == null) return false;
         if (report.getYear() < 2000) return false;
         if (report.getValue() == null || report.getValue().isEmpty()) return false;
-        // Можно добавить другие проверки
         return true;
     }
 }

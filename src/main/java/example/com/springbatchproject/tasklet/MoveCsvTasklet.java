@@ -18,7 +18,7 @@ public class MoveCsvTasklet implements Tasklet {
     private String sourceFile;
     private String targetDirectory;
 
-    // Сеттеры для Spring
+
     public void setSourceFile (String sourceFile) {
         this.sourceFile = sourceFile;
     }

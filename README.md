@@ -21,6 +21,7 @@
 
 ```
 
+```
 springBatchProject/
 ├─ src/main/java/example/com/springbatchproject/
 │  ├─ SpringBatchProjectApplication.java       # Точка входа
@@ -43,7 +44,7 @@ springBatchProject/
 │  └─ report.xml                               
 └─ pom.xml
 
-````
+```
 
 ---
 
@@ -148,6 +149,88 @@ JobParameters params = new JobParametersBuilder()
 
 jobLauncher.run(job, params);
 ```
+# Другой вид без xml(как можно было бы сделать иначе):
+
+```java
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.item.file.FlatFileItemReader;
+import org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.transaction.PlatformTransactionManager;
+
+@Configuration
+public class BatchConfiguration {
+
+    // 1. Reader: Чтение данных из CSV файла
+    @Bean
+    public FlatFileItemReader<Person> reader() {
+        return new FlatFileItemReaderBuilder<Person>()
+                .name("personItemReader") // Уникальное имя для ридера
+                .resource(new ClassPathResource("sample-data.csv")) // Путь к файлу
+                .delimited() // Формат файла - разделители (CSV)
+                .names("firstName", "lastName") // Названия колонок
+                .targetType(Person.class) // Целевой класс, в который мапятся данные
+                .build();
+    }
+
+    // 2. Processor: Обработка/Трансформация данных (опционально)
+    @Bean
+    public ItemProcessor<Person, Person> processor() {
+        // Пример простого процессора, который переводит имена в верхний регистр
+        return item -> {
+            item.setFirstName(item.getFirstName().toUpperCase());
+            item.setLastName(item.getLastName().toUpperCase());
+            return item;
+        };
+    }
+
+    // 3. Writer: Запись данных
+    @Bean
+    // ItemWriter обычно записывает данные пачками (чанками)
+    public ItemWriter<Person> writer() {
+        // В реальном приложении здесь будет ItemWriter для БД (JdbcBatchItemWriter или JpaItemWriter)
+        return items -> {
+            System.out.println("Writing chunk of " + items.size() + " items.");
+            for (Person item : items) {
+                System.out.println(item.toString());
+            }
+        };
+    }
+
+    // 4. Определение Step (Шага)
+    @Bean
+    public Step step1(JobRepository jobRepository,
+                      PlatformTransactionManager transactionManager,
+                      ItemReader<Person> reader,
+                      ItemProcessor<Person, Person> processor,
+                      ItemWriter<Person> writer) {
+        return new StepBuilder("step1", jobRepository)
+                .<Person, Person>chunk(10, transactionManager) // Читать по 10 элементов за транзакцию
+                .reader(reader)
+                .processor(processor)
+                .writer(writer)
+                .build();
+    }
+
+    // 5. Определение Job (Задания)
+    @Bean
+    public Job importUserJob(JobRepository jobRepository, Step step1) {
+        return new JobBuilder("importUserJob", jobRepository)
+                .start(step1) // Запуск с первого шага
+                .build();
+    }
+}
+
+```
 
 **Пояснение:**
 
@@ -202,7 +285,7 @@ jobLauncher.run(job, params);
 1. Данные из CSV записаны в базу.
 2. Создан XML-файл с данными.
 3. CSV перемещён в папку `processed`.
-
+![img](images/1.png)
 ---
 
 ## 📌 Примечания
